@@ -20,6 +20,7 @@ menu = st.sidebar.radio(
         "Certifications",
         "Services",
         "Achievements",
+
         "Contact"
     ]
 )
@@ -158,7 +159,7 @@ if menu == "Home":
     </div>
 
 
-    <a href="https://drive.google.com/file/d/1Ztwmt4ZdmIlqoIABArqRi4ZXrCj1Uw8B/view?usp=sharing" 
+    <a href="https://drive.google.com/file/d/1ZyMJMO_8SFDsw3runc0Qnzr2y25RbaUW/view?usp=drive_link" 
     target="_blank"
     style="color:white; border-radius:6px; text-decoration:none;">
         <div class="explore-button">
@@ -205,30 +206,12 @@ elif menu == "Experience":
 
     with st.expander("🔶 Software Engineer – PETCO, Sudan (2017–Present)"):
         st.write("""
-        - Oracle ERP modules support and administration  
-        - Requirements analysis, system development, and enhancements  
-        - Developed PETCO public website and corporate intranet portal  
-        - Delivered post‑implementation support and upgrades  
-        """)
-
-        st.markdown("""
-        ### 🔧 Oracle ERP Support
-        Provided comprehensive administration and functional support across multiple Oracle ERP modules, ensuring stable and efficient system operations.
-
-        ### 📊 Requirements Analysis
-        Conducted detailed requirements gathering, gap analysis, and solution design to guide system enhancements and development activities.
-
-        ### 🛠️ System Development
-        Delivered customizations, workflow improvements, and functional upgrades aligned with business needs and operational goals.
-
-        ### 🌐 PETCO Public Website
-        Designed and developed PETCO’s public website with a secure, scalable architecture and user‑centric interface.
-
-        ### 🏢 Corporate Intranet Portal
-        Built PETCO’s corporate intranet portal to streamline internal communication, collaboration, and document management.
-
-        ### 🔄 Post‑Implementation Support
-        Provided ongoing maintenance, issue resolution, and system upgrades to ensure long‑term reliability and continuous improvement.
+        - Provide comprehensive administration and functional support across multiple Oracle ERP modules, ensuring stable and efficient system operations.
+        - Conduct detailed requirements gathering, gap analysis, and solution design to guide system enhancements and development activities.
+        - Deliver customizations, workflow improvements, and functional upgrades aligned with business needs and operational goals.
+        - Design and develop PETCO’s public website with a secure, scalable architecture and user‑centric interface.
+        - Build PETCO’s corporate intranet portal to streamline internal communication, collaboration, and document management.
+        - Provide ongoing maintenance, issue resolution, and system upgrades to ensure long‑term reliability and continuous improvement.
         """)
 
 
@@ -288,63 +271,55 @@ elif menu == "Certifications":
     
     with st.expander("🔶 Certified Data Scientist Professional (CDSP), 2026"):
             st.write("""
-            **[Certified Data Scientist Professional (CDSP)](ca://s?q=Show_Software_Engineering_Certification)**  
-            Skills: Python, .,kdlkg;lfs and ljgoijrg.
+            **[Certified Data Scientist Professional (CDSP)](https://drive.google.com/file/d/1SP6MntKtUt6fIwpeXmoAsRJ1FSU-yOSR/view?usp=drive_link)**  
+            Skills: Python, MySQL, EDA, Visualization, Preprocessing, ML & Deployment.
             """)
 
     with st.expander("🔶 OCI Foundations Associate Certified, 2025"):
             st.write("""
-            **[OCI Foundations Associate Certified](ca://s?q=Show_Data_Analytics_Certification)**   
-            Skills: 
+            **[OCI Foundations Associate Certificate](   )**   
+            Skills: OCI services, cloud architecture, IAM security, networking, and cost management.
             """)
 
     with st.expander("🔶 PHP Full Stack Web Development, 2024"):
             st.write("""
-            **[PHP Full Stack Web Development](ca://s?q=Show_Cloud_Computing_Certification)**   
-            Skills: 
+            **[PHP Web Development Certificate](https://drive.google.com/file/d/1-788-swGWj0iJbppYQh_W48d3a8y1wym/view?usp=drive_link)**   
+            Skills: Freelancing, HTML, CSS, JavaScrip, JQuary, PHP & MySQL.
             """)
  
     with st.expander("🔶 PMI Professional in Business Analysis, 2024"):
             st.write("""
-            **[ (PMI‑PBA)](ca://s?q=Show_Web_Development_Certification)**  
-            Skills: 
-            """)
-
-    with st.expander("🔶 PMI Professional in Business Analysis, 2024"):
-            st.write("""
-            **[ (PMI‑PBA)](ca://s?q=Show_Web_Development_Certification)**  
-            Skills: 
+            **[ PBA Certificate](https://drive.google.com/file/d/16jFhjmx-wYkvwQnk7LYrq6WzUVdMEOXU/view?usp=drive_link)**  
+            Skills: Needs Assessment, Requirements Elicitation, Requirements Analysis, Stakeholder Engagement, Solution Evaluation, Process Modeling, traceability, and change management.
             """)
 
 
     with st.expander("🔶 Project Management Professional (PMP), 2024"):
             st.write("""
-            **[Project Management Professional (PMP)](ca://s?q=Show_Web_Development_Certification)**  
-            Skills: 
+            **[PMP Certificate](https://drive.google.com/file/d/1FKx-DoQ6-cFqAAUjc9OEJqIdsuWFycD5/view?usp=drive_link)**  
+            Skills: Project Planning, Risk Management, Stakeholder Management, Budget Control, and Team Leadership.
             """)  
 
     with st.expander("🔶 Certified Data Analyst Professional (CDAP), 2023"):
             st.write("""
-            **[Certified Data Analyst Professional (CDAP)](ca://s?q=Show_Web_Development_Certification)**  
-            Skills: 
+            **[CDAP Cerificate](https://drive.google.com/file/d/1-cX5E9H1mL2pA0JmhDR3UCS6TnKA16a1/view?usp=drive_link)**  
+            Skills: Strong in Data Cleaning, EDA, Data Visualization, SQL, and Statistical Analysis.
             """)   
     
     with st.expander("🔶 Oracle R12.x Extend Oracle Applications, 2017"):
             st.write("""
-            **[Oracle R12.x Extend Oracle Applications](ca://s?q=Show_Web_Development_Certification)**  
-            Skills: 
+            **[Oracle R12.x Extend Oracle Applications](https://drive.google.com/file/d/1MKUWrA97qzbjQiBmdFBGQ0aZjW4oc5hX/view?usp=drive_link)**  
+            Skills: Forms Personalization, Oracle Workflow, XML Publisher, Oracle Reports, Alerts.
             """)
 
     with st.expander("🔶 Oracle ERP – Technical Training, 2016"):
             st.write("""
-            **[Oracle ERP – Technical Training](ca://s?q=Show_Web_Development_Certification)** 
-            Skills: 
+            Skills: SQL/PLSQL, Forms & Reports, XML Publisher, WorkflowS.
             """)
 
     with st.expander("🔶 Oracle ERP Administration Training, 2016"):
             st.write("""
-            **[Oracle ERP Administration Training](ca://s?q=Show_Web_Development_Certification)**  
-            Skills: 
+            Skills: strong in system administration, user & responsibility management, application security, concurrent program management, patching & cloning, workflow administration, and environment monitoring.
             """)
 
   
@@ -391,134 +366,116 @@ elif menu == "Services":
         - Automated Data Pipelines  
         """)
 
-
 elif menu == "Achievements":
-
-
     st.header("Achievements")
 
-    # ======== Achievements Styling ========
+    with st.expander("🔶 Data Scientist – Freelancer"):
+        st.write("""
+        Delivered predictive analytics and machine learning solutions.  
+        Built interactive dashboards using Streamlit.  
+        """)
+        st.markdown("[View Dashboard](https://epsilonfinalproject-e72xc8amaf3rkbxtibwsvb.streamlit.app/)")
+
+    with st.expander("🔶 PETCO – Corporate Intranet & Public Website"):
+        st.write("""
+        Designed and developed the Corporate Intranet Portal.  
+        Created and launched the PETCO public website (English & Arabic).  
+        """)
+        st.markdown("[Visit PETCO Website](https://petrolinesd.com/)")
+
+    with st.expander("🔶 Franco Pinto – Maintenance Management System"):
+        st.write("""
+        Analyzed, designed, and implemented a full Maintenance Management System.  
+        """)
+
+    with st.expander("🔶 National Information Center – Tourism & Library Systems"):
+        st.write("""
+        Designed a Tourism Website using Joomla CMS.  
+        Developed a bilingual Library System (English & Arabic).  
+        """)
+
+    with st.expander("🔶 GNPOC – ERP Customization"):
+        st.write("""
+        Customized ERP modules for South & North Oil Blocks.  
+        Developed workflow programs for regional segregation.  
+        Implemented custom rules for PR/PO forms.  
+        Defined new Employee Type ‘RSS’ for HR‑Payroll.  
+        """)
+
+
+
+
+
+elif menu == "Portfolio Gallery":
+    st.header("Portfolio Gallery – My Work")
+
     st.markdown("""
     <style>
-    .ach-card {
-        background-color: #ffffff;
-        padding: 20px;
+    .img-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 18px;
+        margin-top: 25px;
+    }
+    .img-card {
+        background: #ffffff;
+        padding: 10px;
         border-radius: 12px;
-        margin-bottom: 22px;
-        border: 2px solid #000000;
-        position: relative;
-        display: flex;
-        gap: 20px;
-        align-items: flex-start;
-        transition: 0.25s ease;
+        box-shadow: 0px 4px 10px rgba(0,0,0,0.12);
+        transition: 0.25s;
+        text-align: center;
     }
-    .ach-card:hover {
-        transform: scale(1.02);
-        box-shadow: 0px 4px 14px rgba(0,0,0,0.18);
+    .img-card:hover {
+        transform: scale(1.03);
     }
-    .ach-title {
-        font-size: 22px;
-        font-weight: 700;
-        color: #000000;
-        margin-bottom: 6px;
+    .img-card img {
+        width: 100%;
+        border-radius: 10px;
     }
-    .ach-body {
-        font-size: 16px;
-        color: #000000;
-        line-height: 1.5;
-    }
-
-    /* FIX BUTTON TEXT COLOR */
-    .ach-button {
-        background-color: #ef4444;
-        color: white !important;        /* Force white text */
-        padding: 8px 14px;
-        border-radius: 8px;
-        display: inline-block;
+    .img-caption {
         margin-top: 10px;
+        font-size: 16px;
         font-weight: 600;
-        text-decoration: none !important; /* Remove underline */
+        color: #333;
     }
-
-    /* Keep same color on hover */
-    .ach-button:hover {
-        background-color: #ef4444;
-        color: white !important;
-        text-decoration: none !important;
-    }
-
-    /* Override Streamlit default link styling */
-    .ach-button:link,
-    .ach-button:visited,
-    .ach-button:active {
-        color: white !important;
-        text-decoration: none !important;
-    }
-</style>
-
+    </style>
     """, unsafe_allow_html=True)
-
-    # ======== Achievements Cards ========
 
     st.markdown("""
-    <div class="ach-card">
-        <div>
-            <div class="ach-title">Data Scientist – Freelancer</div>
-            <div class="ach-body">
-                Delivered predictive analytics and machine learning solutions.<br>
-                Built interactive dashboards using Streamlit.
-            </div>
-            <a class="ach-button" href="https://epsilonfinalproject-e72xc8amaf3rkbxtibwsvb.streamlit.app/" target="_blank">
-                View Dashboard
-            </a>
-        </div>
-    </div>
+    <div class="img-grid">
 
-    <div class="ach-card">
-        <div>
-            <div class="ach-title">PETCO – Petrolines for Crude Oil Ltd.</div>
-            <div class="ach-body">
-                Designed and developed the Corporate Intranet Portal.<br>
-                Created and launched the PETCO public website (English & Arabic).
-            </div>
-            <a class="ach-button" href="https://petrolinesd.com/" target="_blank">
-                Visit PETCO Website
-            </a>
+        <div class="img-card">
+            <img src="dashboard1.png">
+            <div class="img-caption">AI/ML Predictive Dashboard</div>
         </div>
-    </div>
 
-    <div class="ach-card">
-        <div>
-            <div class="ach-title">Franco Pinto (Sudan)</div>
-            <div class="ach-body">
-                Analyzed, designed, and implemented a full Maintenance Management System.
-            </div>
+        <div class="img-card">
+            <img src="dashboard2.png">
+            <div class="img-caption">Business KPI Analytics</div>
         </div>
-    </div>
 
-    <div class="ach-card">
-        <div>
-            <div class="ach-title">National Information Center</div>
-            <div class="ach-body">
-                Designed a Tourism Website using Joomla CMS.<br>
-                Developed a bilingual Library System (English & Arabic).
-            </div>
+        <div class="img-card">
+            <img src="coding1.png">
+            <div class="img-caption">Python Automation Script</div>
         </div>
-    </div>
 
-    <div class="ach-card">
-        <div>
-            <div class="ach-title">Greater Nile Petroleum Operating Company (GNPOC)</div>
-            <div class="ach-body">
-                Customized ERP modules for South & North Oil Blocks.<br>
-                Developed workflow programs for regional segregation.<br>
-                Implemented custom rules for PR/PO forms.<br>
-                Defined new Employee Type ‘RSS’ for HR‑Payroll.
-            </div>
+        <div class="img-card">
+            <img src="erp_workflow.png">
+            <div class="img-caption">Oracle ERP Workflow Customization</div>
         </div>
+
+        <div class="img-card">
+            <img src="website_petco.png">
+            <div class="img-caption">PETCO Corporate Website</div>
+        </div>
+
+        <div class="img-card">
+            <img src="intranet_petco.png">
+            <div class="img-caption">PETCO Intranet Portal</div>
+        </div>
+
     </div>
     """, unsafe_allow_html=True)
-
 
 
 elif menu == "Personal Information":
