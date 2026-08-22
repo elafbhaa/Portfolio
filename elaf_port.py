@@ -60,7 +60,7 @@ components.html(
         <img src="https://cdn-icons-png.flaticon.com/512/174/174857.png" width="28">
     </a>
 
-    <a href="https://wa.me/601121664432" target="_blank">
+    <a href="https://wa.me/+601121664432" target="_blank">
         <img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" width="28">
     </a>
 
@@ -159,7 +159,7 @@ if menu == "Home":
     </div>
 
 
-    <a href="https://drive.google.com/file/d/1-r4WmydnFyd3rfXsem-awUxegqZzXRn1/view?usp=drive_link" 
+    <a href="https://drive.google.com/file/d/1RzllvNNukzN5gV6NQy-mbEvsJtkm_sX0/view?usp=drive_link" 
     target="_blank"
     style="color:white; border-radius:6px; text-decoration:none;">
         <div class="explore-button">
