@@ -260,10 +260,10 @@ elif menu == "Education":
     st.header("Education")
     st.write("""
     **🔶 MSc in Computer Science (Software Engineering)**  
-        University of Khartoum, 2013–2014  
+        Faculty of Mathematical Sciences and Informatics, University of Khartoum, 2013–2014  
 
     **🔶 BSc in Computer Science (Honors)**  
-        University of Khartoum, 2005–2010  
+        Faculty of Mathematical Sciences and Informatics, University of Khartoum, 2005–2010  
     """)
 
 elif menu == "Certifications":
@@ -271,8 +271,8 @@ elif menu == "Certifications":
     
     with st.expander("🔶 Certified Data Scientist Professional (CDSP), 2026"):
             st.write("""
-            **[Certified Data Scientist Professional (CDSP)](https://drive.google.com/file/d/1SP6MntKtUt6fIwpeXmoAsRJ1FSU-yOSR/view?usp=drive_link)**  
-            Skills: Python, MySQL, EDA, Visualization, Preprocessing, ML & Deployment.
+            **[CDSP Certificate](https://drive.google.com/file/d/1SP6MntKtUt6fIwpeXmoAsRJ1FSU-yOSR/view?usp=drive_link)**  
+            Skills: Python, Pandas, NumPy, MySQL, EDA, Visualization, Scikit-learn, Preprocessing, ML, Deployment and Streamlit.
             """)
 
     with st.expander("🔶 OCI Foundations Associate Certified, 2025"):
@@ -287,7 +287,7 @@ elif menu == "Certifications":
             Skills: Freelancing, HTML, CSS, JavaScrip, JQuary, PHP & MySQL.
             """)
  
-    with st.expander("🔶 PMI Professional in Business Analysis, 2024"):
+    with st.expander("🔶 PMI Professional in Business Analysis (PBA), 2024"):
             st.write("""
             **[ PBA Certificate](https://drive.google.com/file/d/16jFhjmx-wYkvwQnk7LYrq6WzUVdMEOXU/view?usp=drive_link)**  
             Skills: Needs Assessment, Requirements Elicitation, Requirements Analysis, Stakeholder Engagement, Solution Evaluation, Process Modeling, traceability, and change management.
@@ -306,20 +306,20 @@ elif menu == "Certifications":
             Skills: Strong in Data Cleaning, EDA, Data Visualization, SQL, and Statistical Analysis.
             """)   
     
-    with st.expander("🔶 Oracle R12.x Extend Oracle Applications, 2017"):
+    with st.expander("🔶 R12.x Extend Oracle Applications: Building OA Framework Applications (OAF), 2017"):
             st.write("""
-            **[Oracle R12.x Extend Oracle Applications](https://drive.google.com/file/d/1MKUWrA97qzbjQiBmdFBGQ0aZjW4oc5hX/view?usp=drive_link)**  
+            **[OAF Certificate](https://drive.google.com/file/d/1MKUWrA97qzbjQiBmdFBGQ0aZjW4oc5hX/view?usp=drive_link)**  
             Skills: Forms Personalization, Oracle Workflow, XML Publisher, Oracle Reports, Alerts.
             """)
 
     with st.expander("🔶 Oracle ERP – Technical Training, 2016"):
             st.write("""
-            Skills: SQL/PLSQL, Forms & Reports, XML Publisher, WorkflowS.
+            Skills: SQL/PLSQL, Forms & Reports, XML Publisher, Workflows.
             """)
 
     with st.expander("🔶 Oracle ERP Administration Training, 2016"):
             st.write("""
-            Skills: strong in system administration, user & responsibility management, application security, concurrent program management, patching & cloning, workflow administration, and environment monitoring.
+            Skills: Strong in System Administration, User & Responsibility Management, Application Security, Concurrent Program Management, Patching & Cloning, Workflow Administration, and Environment Monitoring.
             """)
 
   
@@ -329,12 +329,13 @@ elif menu == "Services":
 
     with st.expander("🔶 Oracle ERP Techno‑Functional Services"):
         st.write("""
+        - ERP Modules Setup & Configuration  
         - Module Troubleshooting & Issue Resolution  
         - User Support, Training & Documentation  
         - Workflow Configuration & Customization  
         - Forms & Reports Enhancements  
         - Functional Testing & UAT Coordination  
-        - ERP Modules Setup & Configuration  
+        
         """)
 
     with st.expander("🔶 System Development Services"):
@@ -371,35 +372,35 @@ elif menu == "Achievements":
 
     with st.expander("🔶 Data Scientist – Freelancer"):
         st.write("""
-        Delivered predictive analytics and machine learning solutions.  
-        Built interactive dashboards using Streamlit.  
+        - Delivered predictive analytics and machine learning solutions.  
+        - Built interactive dashboards using Streamlit.  
         """)
         st.markdown("[View Dashboard](https://epsilonfinalproject-e72xc8amaf3rkbxtibwsvb.streamlit.app/)")
 
     with st.expander("🔶 PETCO – Corporate Intranet & Public Website"):
         st.write("""
-        Designed and developed the Corporate Intranet Portal.  
-        Created and launched the PETCO public website (English & Arabic).  
+        - Designed and developed the Corporate Intranet Portal.  
+        - Created and launched the PETCO public website (English & Arabic).  
         """)
         st.markdown("[Visit PETCO Website](https://petrolinesd.com/)")
 
     with st.expander("🔶 Franco Pinto – Maintenance Management System"):
         st.write("""
-        Analyzed, designed, and implemented a full Maintenance Management System.  
+        - Analyzed, designed, and implemented a full Maintenance Management System.  
         """)
 
     with st.expander("🔶 National Information Center – Tourism & Library Systems"):
         st.write("""
-        Designed a Tourism Website using Joomla CMS.  
-        Developed a bilingual Library System (English & Arabic).  
+        - Designed a Tourism Website using Joomla CMS.  
+        - Developed a bilingual Library System (English & Arabic).  
         """)
 
     with st.expander("🔶 GNPOC – ERP Customization"):
         st.write("""
-        Customized ERP modules for South & North Oil Blocks.  
-        Developed workflow programs for regional segregation.  
-        Implemented custom rules for PR/PO forms.  
-        Defined new Employee Type ‘RSS’ for HR‑Payroll.  
+        - Customized ERP modules for South & North Oil Blocks.  
+        - Developed workflow programs for regional segregation.  
+        - Implemented custom rules for PR/PO forms.  
+          
         """)
 
 
@@ -517,7 +518,7 @@ elif menu == "Contact":
 
 <div style="display:flex; align-items:center; margin-bottom:8px;">
     <img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" width="22" style="margin-right:10px;">
-    <span>WhatsApp: +20-1124701815</span>
+    <span>WhatsApp: +20-1121664432</span>
 </div>
 """, unsafe_allow_html=True)
 
