@@ -275,9 +275,9 @@ elif menu == "Certifications":
             Skills: Python, Pandas, NumPy, MySQL, EDA, Visualization, Scikit-learn, Preprocessing, ML, Deployment and Streamlit.
             """)
 
-    with st.expander("🔶 OCI Foundations Associate Certified, 2025"):
+    with st.expander("🔶 Oracle Cloud Infrastructure Certified Foundations Associate (OCI), 2025"):
             st.write("""
-            **[OCI Foundations Associate Certificate](   )**   
+            **[OCI Certificate](https://drive.google.com/file/d/1Qhc_nHKUBLlmZ3lb-2nhcBZod7ZL8hkN/view?usp=drive_link)**   
             Skills: OCI services, cloud architecture, IAM security, networking, and cost management.
             """)
 
