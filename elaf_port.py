@@ -1,96 +1,81 @@
+"""Elaf Bahaa Aldein: portfolio. Run with:  streamlit run elaf_port.py
+To change the text, edit content.py. To change colours or layout, edit styles.css."""
+import base64
+from datetime import date
 from pathlib import Path
+from urllib.parse import quote
 
 import altair as alt
 import pandas as pd
 import streamlit as st
 
-from emotion_model import LABELS, EmotionModel
+import content as c
+from emotion_model import EmotionModel
 
-ASSETS = Path(__file__).parent / "assets"
-LINKEDIN = "https://www.linkedin.com/in/elaf-bahaa-aldein-50b7552aa/"
-GITHUB = "https://github.com/elafbhaa"
-WHATSAPP = "https://wa.me/601121664432"
-EMAIL = "elafbhaa0@gmail.com"
+ROOT = Path(__file__).parent
+ASSETS = ROOT / "assets"
 
-# --- PAGE CONFIGURATION ---
 st.set_page_config(
-    page_title="Elaf Bahaa Aldein | Interactive ERP & AI Portfolio",
+    page_title=f"{c.NAME} | Oracle ERP and AI portfolio",
     page_icon=str(ASSETS / "logo.png"),
     layout="wide",
-    initial_sidebar_state="auto",
+    initial_sidebar_state="collapsed",
 )
 
-st.logo(str(ASSETS / "logo.png"), size="large")
+# Colours for Streamlit's own buttons and inputs. They are set here, so no .streamlit folder is needed.
+THEME = {
+    "base": "light", "primaryColor": "#2447C9", "backgroundColor": "#FFFFFF",
+    "secondaryBackgroundColor": "#F0F4FE", "textColor": "#0B1437", "borderColor": "#CBD5EE",
+}
+if st.get_option("theme.primaryColor") != THEME["primaryColor"]:
+    for name, value in THEME.items():
+        st._config.set_option(f"theme.{name}", value)
+    st.rerun()
 
-# --- CUSTOM STYLING ---
-st.markdown(
-    """
-    <style>
-        .stApp {
-            background-color: #0F172A;
-            color: #E2E8F0;
-        }
-        [data-testid="stSidebar"] {
-            background-color: #111C33;
-            border-right: 1px solid #1E293B;
-        }
-        [data-testid="stSidebarHeader"] {
-            height: auto;
-            padding-top: 1.5rem;
-        }
-        [data-testid="stSidebarLogo"] {
-            height: 5rem;
-            max-width: none;
-        }
-        h1, h2, h3 {
-            color: #F8FAFC !important;
-        }
-        .project-card {
-            background-color: #1E293B;
-            padding: 1.4rem;
-            border-radius: 10px;
-            border: 1px solid #334155;
-            margin-bottom: 1rem;
-            transition: transform 0.2s ease, border-color 0.2s ease;
-        }
-        .project-card:hover {
-            border-color: #38BDF8;
-        }
-        .badge {
-            display: inline-block;
-            background-color: rgba(56, 189, 248, 0.15);
-            color: #38BDF8;
-            padding: 0.25rem 0.65rem;
-            border-radius: 9999px;
-            font-size: 0.8rem;
-            font-weight: 500;
-            margin-right: 0.4rem;
-            margin-top: 0.4rem;
-        }
-        a {
-            color: #38BDF8 !important;
-            text-decoration: none;
-        }
-        a:hover {
-            text-decoration: underline;
-        }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
 
-# --- HELPER: THE TRAINED LSTM (same weights as the SHEIN app, run with NumPy) ---
+# ============================== helpers ==============================
+def b64(path):
+    return base64.b64encode(path.read_bytes()).decode()
+
+
+@st.cache_data(show_spinner=False)
+def picture(name, stamp):
+    kind = {"svg": "svg+xml", "jpg": "jpeg"}.get(name.rsplit(".", 1)[-1], "png")
+    return f"data:image/{kind};base64,{b64(ASSETS / name)}"
+
+
+def img(name, alt_text="", css=""):
+    src = picture(name, (ASSETS / name).stat().st_mtime)
+    return f'<img src="{src}" alt="{alt_text}" class="{css}">'
+
+
+@st.cache_data(show_spinner=False)
+def load_css(stamp):
+    def face(family, file, extra):
+        return (f'@font-face{{font-family:"{family}";src:url(data:font/woff2;base64,{b64(ASSETS / file)}) '
+                f'format("woff2");font-display:swap;{extra}}}')
+
+    fonts = face("Instrument Sans", "instrument-sans.woff2", "font-weight:400 700;")
+    fonts += face("Instrument Serif", "instrument-serif-latin-400-italic.woff2", "font-style:italic;font-weight:400;")
+    return f"<style>{fonts}{(ROOT / 'styles.css').read_text('utf-8')}</style>"
+
+
 @st.cache_resource(show_spinner=False)
 def load_model():
     return EmotionModel(ASSETS)
 
 
-def badges(tags):
-    return "".join(f'<span class="badge">{tag}</span>' for tag in tags)
+def chips(items):
+    return "<div>" + "".join(f'<span class="chip">{x}</span>' for x in items) + "</div>"
 
 
+def link(url, text):
+    return f'<a href="{url}" target="_blank" rel="noopener">{text}</a>'
+
+
+# ============================== project windows ==============================
 # --- PROJECT 1: EMOTION RECOGNITION (interactive) ---
-EMOTION_COLORS = {"Happy": "#34D399", "Neutral": "#94A3B8", "Sad": "#F87171"}
+EMOTION_COLORS = {"Happy": "#4FC9A4", "Neutral": "#BFD2FF", "Sad": "#FF6B4A"}
 SAMPLE_REVIEWS = {
     "Worried, then won over": "I was worried about the quality but everything fits perfectly and I love it",
     "Never arrived": "My order never arrived and customer service will not refund me",
@@ -108,15 +93,7 @@ def clear_sample():
     st.session_state.emotion_sample = None
 
 
-@st.fragment
-def emotion_project():
-    st.subheader("Emotion Recognition from Text", anchor=False)
-    st.write(
-        "An LSTM that sorts 40,000+ SHEIN customer reviews into sad, neutral and happy. Data augmentation and "
-        "focal loss handle the class imbalance and raised Macro-F1 from 58.34% to 67.45%."
-    )
-    st.markdown(badges(["Python", "TensorFlow / Keras", "LSTM", "NLP", "Streamlit"]), unsafe_allow_html=True)
-
+def emotion_demo():
     first = next(iter(SAMPLE_REVIEWS))
     st.session_state.setdefault("emotion_sample", first)
     st.session_state.setdefault("emotion_text", SAMPLE_REVIEWS[first])
@@ -146,7 +123,7 @@ def emotion_project():
             .mark_area(interpolate="monotone")
             .encode(
                 x=alt.X("step:O", title=None, axis=alt.Axis(
-                    labelExpr="split(datum.label, '|')[1]", labelAngle=-40, labelFontSize=13, labelOverlap=True)),
+                    labelExpr="split(datum.label, '|')[1]", labelAngle=-40, labelFontSize=13, labelOverlap=len(words) > 18)),
                 y=alt.Y("share:Q", title=None, stack="zero", scale=alt.Scale(domain=[0, 1]),
                         axis=alt.Axis(format="%", tickCount=3)),
                 color=alt.Color("emotion:N", title=None, sort=["Sad", "Neutral", "Happy"],
@@ -161,8 +138,8 @@ def emotion_project():
         st.altair_chart(chart)
 
     a, b = st.columns(2)
-    a.link_button("🔗 Open the full app", "https://elaf-shein-emotion-recognition-from-text.streamlit.app/", width="stretch")
-    b.link_button("💻 View the code", "https://github.com/elafbhaa/Emotion_Recognition_From_Text_Using_LSTM", width="stretch")
+    a.link_button("Open the full app", "https://elaf-shein-emotion-recognition-from-text.streamlit.app/", width="stretch")
+    b.link_button("View the code", "https://github.com/elafbhaa/Emotion_Recognition_From_Text_Using_LSTM", width="stretch")
 
 
 # --- PROJECT 2: VIDEO GAME DASHBOARD (interactive) ---
@@ -177,15 +154,7 @@ def load_games():
     return pd.read_csv(ASSETS / "video_games.csv.gz")
 
 
-@st.fragment
-def games_project():
-    st.subheader("Video Game Sales Dashboard", anchor=False)
-    st.write(
-        "Sales for 16,719 game releases. Change the filters and every number and chart below updates. "
-        "The full app adds more views and a random forest model that estimates global sales."
-    )
-    st.markdown(badges(["Python", "Scikit-learn", "Pandas", "NumPy", "Streamlit"]), unsafe_allow_html=True)
-
+def games_demo():
     games = load_games()
     region = st.segmented_control("Region", list(REGIONS), default="Global") or "Global"
     sales = REGIONS[region]
@@ -218,7 +187,7 @@ def games_project():
         left, right = st.columns(2)
         left.markdown("**Million units sold by genre**")
         left.altair_chart(
-            alt.Chart(by_genre).mark_bar(color="#38BDF8", cornerRadiusEnd=4).encode(
+            alt.Chart(by_genre).mark_bar(color="#2447C9", cornerRadiusEnd=4).encode(
                 x=alt.X("sales:Q", title=None),
                 y=alt.Y("genre:N", title=None, sort="-x", axis=alt.Axis(labelFontSize=12)),
                 tooltip=[alt.Tooltip("genre:N", title="Genre"), tip],
@@ -226,7 +195,7 @@ def games_project():
         )
         right.markdown("**Million units sold by release year**")
         right.altair_chart(
-            alt.Chart(by_year).mark_line(color="#38BDF8", strokeWidth=2, point=alt.OverlayMarkDef(color="#38BDF8", size=30)).encode(
+            alt.Chart(by_year).mark_line(color="#2447C9", strokeWidth=2, point=alt.OverlayMarkDef(color="#2447C9", size=30)).encode(
                 x=alt.X("year:Q", title=None, axis=alt.Axis(format="d"), scale=alt.Scale(zero=False)),
                 y=alt.Y("sales:Q", title=None),
                 tooltip=[alt.Tooltip("year:Q", title="Year", format="d"), tip],
@@ -239,8 +208,8 @@ def games_project():
             st.dataframe(top, hide_index=True, width="stretch", column_config={"Year": st.column_config.NumberColumn(format="%d")})
 
     a, b = st.columns(2)
-    a.link_button("🔗 Open the full dashboard", "https://epsilonfinalproject-e72xc8amaf3rkbxtibwsvb.streamlit.app/", width="stretch")
-    b.link_button("💻 View the code", "https://github.com/elafbhaa/Epsilon_Final_Project", width="stretch")
+    a.link_button("Open the full dashboard", "https://epsilonfinalproject-e72xc8amaf3rkbxtibwsvb.streamlit.app/", width="stretch")
+    b.link_button("View the code", "https://github.com/elafbhaa/Epsilon_Final_Project", width="stretch")
 
 
 # --- PROJECT 3: PETCO WEBSITE (browsable gallery) ---
@@ -252,323 +221,324 @@ PETCO_PAGES = {
 }
 
 
-@st.fragment
-def petco_project():
-    st.subheader("PETCO Corporate Website & Intranet Portal", anchor=False)
-    st.write(
-        "I developed and launched the official bilingual (English and Arabic) website for Petrolines for Crude Oil, "
-        "and designed the internal Corporate Intranet Portal. Pick a page to look around."
-    )
-    st.markdown(badges(["PHP", "MySQL", "JavaScript", "HTML / Bootstrap"]), unsafe_allow_html=True)
-
+def petco_demo():
     page = st.segmented_control("Page", list(PETCO_PAGES), default=next(iter(PETCO_PAGES))) or next(iter(PETCO_PAGES))
     image, path, caption = PETCO_PAGES[page]
-    st.image(str(ASSETS / "petco" / image), caption=caption, width="stretch")
+    st.html(f'{img("petco/" + image, page, "shot")}<p class="shot-text">{caption}</p>')
 
     a, b = st.columns(2)
-    a.link_button("🔗 Open this page live", PETCO_SITE + path, width="stretch")
-    b.link_button("🌐 Visit petrolinesd.com", PETCO_SITE, width="stretch")
+    a.link_button("Open this page live", PETCO_SITE + path, width="stretch")
+    b.link_button("Visit petrolinesd.com", PETCO_SITE, width="stretch")
 
 
-# --- SIDEBAR (STICKY HERO & NAVIGATION) ---
-with st.sidebar:
-    st.title("Elaf Bahaa Aldein")
-    st.markdown("**Oracle ERP Techno-Functional Consultant | Data Scientist & AI Engineer | Certified Trainer (TOT)**")
-    st.caption("📍 Perak, Malaysia")
-
-   
-
-    # Download CV Button
-    st.download_button(
-        label="📄 Download CV (PDF)",
-        data=(ASSETS / "Elaf_Bahaa_CV.pdf").read_bytes(),
-        file_name="Elaf_Bahaa_Aldein_CV.pdf",
-        mime="application/pdf",
-        width="stretch",
-    )
-
-    st.divider()
-
-    # Interactive Navigation
-    nav_section = st.radio(
-        "Explore Portfolio",
-        [
-            "Overview & Demo",
-            "Featured Projects",
-            "Career Timeline",
-            "Interactive Skill Matrix",
-            "Contact Me",
-        ],
-    )
-
-    st.divider()
-    st.markdown(
-        f"""
-        - 💻 [GitHub]({GITHUB})
-        - 🔗 [LinkedIn]({LINKEDIN})
-        - 💬 [WhatsApp]({WHATSAPP})
-        - ✉️ [{EMAIL}](https://mail.google.com/mail/?view=cm&fs=1&to={EMAIL})
-        """
-    )
-
-# ==========================================
-# VIEW 1: OVERVIEW & LIVE INTERACTIVE AI DEMO
-# ==========================================
-if nav_section == "Overview & Demo":
-    st.markdown("#### Elaf Bahaa Aldein")  # the sidebar with the name is closed on phones
-    st.header("Enterprise ERP Precision + Modern AI Engineering")
-
-    # Key Impact Metrics Row
-    m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Enterprise Experience", "14+ Years")
-    m1.caption("Oil & Gas (PETCO, GNPOC)")
-    m2.metric("Oracle EBS Modules", "4 Core Suites")
-    m2.caption("HR, Finance, SCM, eAM")
-    m3.metric("NLP Model Built From Scratch", "+9.11 points")
-    m3.caption("58.34% → 67.45% Macro-F1")
-    m4.metric("Credentials", "MSc + CDSP")
-    m4.caption("OCI, PMP & PMI-PBA training")
-
-    st.divider()
-
-    # Interactive sandbox: the real trained model
-    st.subheader("Try My AI Live: Customer Emotion Preview")
-    st.caption(
-        "This is my real LSTM model from the Emotion Recognition from Text project, trained on 40,000+ SHEIN reviews."
-        " Type a review in English and press enter to see what the AI feels"
-    )
-
-    sample_review = st.text_input(
-        "Enter a customer review to analyze:",
-        value="The fabric quality is amazing and delivery was super fast!",
-    )
-
-    words, probs = load_model().read(sample_review)
-    if words:
-        final = probs[-1]
-        emotion = LABELS[int(final.argmax())]
-        col_res1, col_res2 = st.columns([1, 2])
-        with col_res1:
-            if emotion == "happy":
-                st.success("😊 **Predicted Emotion: HAPPY**")
-            elif emotion == "sad":
-                st.error("😞 **Predicted Emotion: SAD**")
-            else:
-                st.info("😐 **Predicted Emotion: NEUTRAL**")
-        with col_res2:
-            for name, share in zip(LABELS, final):
-                st.progress(float(share), text=f"{name.capitalize()}: {share:.0%}")
-    else:
-        st.caption("Type a few English words to see a prediction.")
-
-    st.divider()
-
-    # Dual-Track Summary
-    col1, col2, col3 = st.columns(3)
-    with col1:
-        st.info(
-            "**Track 1: Oracle ERP & Systems Analysis**\n\n"
-            "14+ years leading Oracle E-Business Suite support, upgrades, custom Forms/Reports, "
-            "Workflows, and SplashBI reporting for major oil & gas operators."
-        )
-    with col2:
-        st.success(
-            "**Track 2: Data Science & Deep Learning**\n\n"
-            "Certified Data Scientist (CDSP) building end-to-end ML pipelines, CNNs, and LSTM/NLP "
-            "models deployed as interactive Streamlit web applications."
-        )
-    with col3:
-        st.warning(
-            "**Track 3: Versatile Certified Trainer (TOT)**\n\n"
-            "Capable of delivering training across different domains, not just ERP. Trained Oracle ERP users "
-            "at PETCO and GNPOC, and taught computer science at two universities in Sudan."
-        )
-
-# ==========================================
-# VIEW 2: FEATURED PROJECTS (INTERACTIVE)
-# ==========================================
-elif nav_section == "Featured Projects":
-    st.header("Featured Projects")
-    st.write("Three projects you can try right here. Pick a tab.")
-
-    tab_emotion, tab_games, tab_petco = st.tabs(
-        ["🎭 Emotion Recognition", "🎮 Video Game Dashboard", "🌐 PETCO Website"]
-    )
-    with tab_emotion:
-        emotion_project()
-    with tab_games:
-        games_project()
-    with tab_petco:
-        petco_project()
-
-    st.divider()
-    st.subheader("More Oracle ERP projects")
-    erp_projects = [
-        {
-            "title": "ERP System Upgrade Project (PETCO)",
-            "desc": (
-                "Led the ERP system upgrade with full Oracle support across modules: coordinated outsourced "
-                "contractors, defined user requirements, facilitated UAT and delivered "
-                "post-implementation training."
-            ),
-            "tags": ["Oracle EBS", "Requirements", "UAT", "Training"],
-        },
-      
-    ]
-    for p in erp_projects:
-        st.markdown(
-            f'<div class="project-card"><h3 style="margin:0;padding:0 0 0.5rem;font-size:1.3rem">{p["title"]}</h3>'
-            f'<p style="margin:0 0 0.4rem">{p["desc"]}</p>{badges(p["tags"])}</div>',
-            unsafe_allow_html=True,
-        )
-
-# ==========================================
-# VIEW 3: CAREER TIMELINE
-# ==========================================
-elif nav_section == "Career Timeline":
-    st.header("Career Timeline")
-
-    track = st.segmented_control(
-        "Show:", ["All", "Oracle ERP", "Teaching & Web"], default="All"
-    )
-
-    roles = [
-        ("Sep 2017 – Present", "System Analyst", "Petrolines for Crude Oil Ltd. (PETCO), Sudan", "Oracle ERP", [
-            "Lead support for Oracle ERP modules across departments, including system administration and troubleshooting.",
-            "Led the ERP System Upgrade Project: contractors, user requirements, UAT and post-implementation training.",
-            "Develop SQL scripts in TOAD for custom reports; support HR payroll cycles and Finance period-end closing.",
-            "Administer users, responsibilities, menus, alerts and Delegations of Authority; support SplashBI reports.",
-            "Designed the Corporate Intranet Portal and launched the bilingual PETCO website.",
-        ]),
-        ("Mar 2015 – Aug 2017", "Assistant System Analyst", "Petrolines for Crude Oil Ltd. (PETCO), Sudan", "Oracle ERP", [
-            "Provided Oracle ERP support and system administration, reducing downtime and improving workflow.",
-            "Gathered and documented user requirements, and trained staff on new systems and features.",
-        ]),
-        ("May 2014 – Feb 2015", "Oracle ERP Techno-Functional Consultant", "Focus R Consultancy and Technology (India), at GNPOC", "Oracle ERP", [
-            "Configured, maintained and enhanced HR, eAM, Supply Chain and Finance modules.",
-            "Trained staff on new modules and business workflows.",
-        ]),
-        ("Apr 2012 – Apr 2014", "Oracle ERP Modules Consultant", "Chain-Sys (India), at GNPOC", "Oracle ERP", [
-            "Functional and technical support across HR, eAM, Supply Chain and Finance.",
-            "Managed Oracle eBS administration: patching, cloning, monitoring and performance tuning.",
-        ]),
-        ("Dec 2010 – Mar 2012", "Oracle ERP System Administrator", "Greater Nile Petroleum Operating Company (GNPOC), Sudan", "Oracle ERP", [
-            "Customized ERP modules for South & North Oil Blocks, with workflows separating MRs/SRs and POs by region.",
-            "Created custom control rules in the Purchase Requisition and Purchase Order forms.",
-        ]),
-        ("2010 – 2013", "Teacher & Teaching Assistant, Computer Science", "Sudan International University and University of Khartoum", "Teaching & Web", [
-            "Taught Systems Analysis & Design, Advanced Databases and Software Engineering.",
-        ]),
-        ("2010 – 2011", "PHP Full Stack Web Developer (National Service)", "National Information Center, Sudan", "Teaching & Web", [
-            "Built national intranet portals and government web applications in PHP and MySQL.",
-        ]),
-    ]
-
-    shown = [x for x in roles if track in (None, "All", x[3])]
-    for i, (dates, title, org, _, points) in enumerate(shown):
+def experience_list():
+    groups = ["All"] + list(dict.fromkeys(r[3] for r in c.ROLES))
+    group = st.pills("Show", groups, default="All", label_visibility="collapsed", key="role_group") or "All"
+    for i, (dates, title, org, _, points) in enumerate(r for r in c.ROLES if group in ("All", r[3])):
         with st.expander(f"**{title}** ({dates})", expanded=i == 0):
-            st.caption(org)
-            st.markdown("\n".join(f"- {point}" for point in points))
+            st.markdown(f"{org}\n\n" + "\n".join(f"- {p}" for p in points))
 
-    st.subheader("🎓 Education")
-    st.markdown(
-        "- **MSc Computer Science (Software Engineering)**, University of Khartoum, 2013 – 2014\n"
-        "- **BSc (Honours) Computer Science**, University of Khartoum, 2005 – 2010"
-    )
 
-    st.subheader("📜 Certifications & Training")
-    st.dataframe(
-        pd.DataFrame(
-            [
-                # TOT: fill in the real date and provider, remove the # and move the line to its place by date
-                # ("Month Year", "Training of Trainers (TOT)", "Provider, Country"),
-                ("Sep – Dec 2026", "Deep Learning Master Class", "Epsilon Training Center, Egypt"),
-                ("Nov 2025 – Jun 2026", "Certified Data Scientist Professional (CDSP)", "Epsilon Training Center, Egypt"),
-                ("Oct 2025", "Oracle Cloud Infrastructure (OCI) Foundations Associate", "Oracle"),
-                ("Aug 2025", "Cognitive Project Management for AI (CPMAI)", "Engineering Tracks Center, Egypt"),
-                ("Mar – Apr 2024", "Business Analysis (PMI-PBA) training", "Engineering Tracks Center, Egypt"),
-                ("Jan 2024", "Project Management Professional (PMP) training", "Engineering Tracks Center, Egypt"),
-                ("Aug – Dec 2023", "Certified Data Analyst Professional (CDAP)", "Epsilon Training Center, Egypt"),
-                ("Nov 2022", "Oracle Database 19c", "LKS Training Center, Sudan"),
-                ("Sep 2017", "Oracle R12.x: Building OA Framework Applications", "Dubai, UAE"),
-            ],
-            columns=["Date", "Program", "Provider"],
-        ),
-        hide_index=True,
-        width="stretch",
-    )
+DEMOS = {
+    "emotion": ("Try the model", emotion_demo),
+    "games": ("Explore the data", games_demo),
+    "petco": ("Look around the site", petco_demo),
+}
 
-# ==========================================
-# VIEW 4: INTERACTIVE SKILL MATRIX
-# ==========================================
-elif nav_section == "Interactive Skill Matrix":
-    st.header("Interactive Skill Matrix")
 
-    skills = {
-        "🏢 Oracle ERP": (
-            ["EBS R12 (HR, Finance, Supply Chain, eAM)", "Oracle Forms & Reports", "XML Publisher", "Workflow", "Alerts",
-             "Concurrent Programs", "OA Framework", "Patching & Cloning", "Performance Tuning"],
-            "PETCO and GNPOC, since December 2010",
-        ),
-        "🤖 AI & Deep Learning": (
-            ["TensorFlow / Keras", "CNN", "LSTM / GRU / Bi-LSTM", "NLP", "Embeddings", "Data Augmentation", "Focal Loss", "Macro-F1 Evaluation"],
-            "Emotion Recognition from Text",
-        ),
-        "📊 Data Science": (
-            ["Python", "Pandas", "NumPy", "Scikit-learn", "EDA", "Feature Engineering", "Data Visualization", "Streamlit"],
-            "ML Insights Dashboard and Emotion Recognition apps",
-        ),
-        "🗄️ Databases & BI": (
-            ["SQL", "Oracle Database 19c", "MySQL", "SQL Server", "TOAD", "SQL*Loader", "Data Migration", "SplashBI"],
-            "PETCO reporting and web portals",
-        ),
-        "☁️ Cloud & Web": (
-            ["Oracle Cloud Infrastructure (OCI)", "PHP", "JavaScript", "HTML", "Bootstrap"],
-            "PETCO website and intranet, National Information Center portals",
-        ),
-        "📋 Business Analysis & PM": (
-            ["Requirements Gathering", "UAT", "User Training", "Contractor Coordination", "UML", "Documentation"],
-            "PETCO ERP System Upgrade Project",
-        ),
-        "🎓 Training & Teaching": (
-            ["Certified Trainer (TOT)", "ERP User Training", "Post-Implementation Training", "Tutorials & Labs",
-             "Student Assessment", "Systems Analysis & Design", "Advanced Databases", "Software Engineering"],
-            "PETCO, GNPOC, Sudan International University and University of Khartoum",
-        ),
-    }
+def open_next(pid):
+    """Remember which project to show, so its window opens when the page reloads."""
+    st.session_state.next_project = pid
 
-    search = st.text_input("Search for a skill", placeholder="For example: Python, Workflow, SQL")
-    picked = st.pills("Filter by area:", list(skills), selection_mode="multi")
 
-    found = False
-    for area, (tools, used) in skills.items():
-        if picked and area not in picked:
-            continue
-        matches = [t for t in tools if search.strip().lower() in t.lower()]
-        if not matches:
-            continue
-        found = True
-        st.markdown(
-            f'<div class="project-card"><h3 style="margin:0;padding:0 0 0.3rem;font-size:1.2rem">{area}</h3>'
-            f'<p style="margin:0 0 0.3rem;color:#94A3B8">Used in: {used}</p>{badges(matches)}</div>',
-            unsafe_allow_html=True,
+def show_project(project):
+    @st.dialog(project["kind"], width="large")
+    def window():
+        pid = project["id"]
+        st.html(f'<h2 class="win">{project["title"]}</h2><p class="win-text">{project["text"]}</p>')
+        if pid == "experience":
+            experience_list()
+        else:
+            st.html(
+                f'<div class="case"><h3>The challenge</h3><p>{project["challenge"]}</p>'
+                f'<h3>My contribution</h3><p>{project["contribution"]}</p>{chips(project["tags"])}</div>'
+            )
+        if pid in DEMOS:
+            label, demo = DEMOS[pid]
+            with st.container(key="demo"):
+                st.html(f'<h3 class="try">{label}</h3>')
+                demo()
+        ids = [p["id"] for p in c.PROJECTS]
+        following = ids[(ids.index(pid) + 1) % len(ids)]
+        if st.button("Next project", type="primary", key=f"next_{pid}"):
+            open_next(following)
+            st.rerun()
+
+    window()
+
+
+@st.dialog("Professional profile", width="large")
+def credentials():
+    st.html(f'<h2 class="win">{c.NAME}</h2><p class="win-text">{c.LOCATION}. {c.LANGUAGES}.</p>')
+
+    def rows(items):
+        return "".join(f'<div class="row"><b>{name}</b><span>{place}</span><time>{when}</time></div>' for when, name, place in items)
+
+    st.html(f'<div class="case"><h3>Education</h3>{rows(c.EDUCATION)}<h3>Certificates and training</h3>{rows(c.CERTIFICATES)}</div>')
+
+
+# ============================== page sections ==============================
+def top_bar():
+    with st.container(key="bar"):
+        st.html(
+            f'<nav class="bar"><a class="me" href="#top">{img("logo.png")}{c.NAME}</a>'
+            '<a href="#projects">Projects</a><a href="#tracks">Tracks</a><a href="#try">Try it</a><a href="#career">Career</a>'
+            '<a href="#skills">Skills</a><a href="#contact">Contact</a></nav>'
         )
-    if not found:
-        st.info("No skill matches that search. Clear the search box or the filters to see everything.")
+        st.download_button(
+            "Download CV", (ASSETS / "Elaf_Bahaa_CV.pdf").read_bytes(), file_name="Elaf_Bahaa_Aldein_CV.pdf",
+            mime="application/pdf", on_click="ignore",
+        )
 
-    st.caption("🌍 Languages: Arabic (native), English (very good: reading, writing and speaking)")
 
-# ==========================================
-# VIEW 5: CONTACT
-# ==========================================
-else:
-    st.header("Contact Me")
-    st.write("For Oracle ERP, data science, AI or training, choose the way that suits you.")
+def hero():
+    with st.container(key="hero"):
+        st.html(
+            f'<div id="top">{img("art/hero.svg", "Illustration of two screens on a desk, Oracle ERP modules and a deep learning model, with an oil field behind", "art")}'
+            f'<div class="copy"><p class="where">ERP and AI portfolio, {c.LOCATION}</p>'
+            f'<h1 class="head">{c.HEADLINE[0]}<i>{c.HEADLINE[1]}<b>.</b></i></h1><p class="intro">{c.INTRO}</p></div></div>'
+        )
+        with st.container(key="cta"):
+            st.html('<a class="go" href="#projects">Explore projects</a>')
+            if st.button("View credentials", key="cred_top"):
+                credentials()
 
-    c1, c2 = st.columns(2)
-    c1.link_button("✉️ Email me", f"https://mail.google.com/mail/?view=cm&fs=1&to={EMAIL}", width="stretch")
-    c2.link_button("💬 WhatsApp", WHATSAPP, width="stretch")
-    c1.link_button("🔗 LinkedIn", LINKEDIN, width="stretch")
-    c2.link_button("💻 GitHub", GITHUB, width="stretch")
 
-    st.caption(f"{EMAIL}  |  +60 11 2166 4432  |  Perak, Malaysia")
+def card(project):
+    with st.container(key=f"card_{project['id']}"):
+        st.html(
+            f'<div class="cover">{img("art/" + project["art"])}</div><div class="card-text"><p class="kind">{project["kind"]}</p>'
+            f'<h3>{project["title"]}</h3><p>{project["text"]}</p></div>'
+        )
+        # this button covers the whole card; its label is read by screen readers
+        if st.button(f"Open {project['title']}", key=f"open_{project['id']}"):
+            show_project(project)
+
+
+def projects():
+    with st.container(key="work"):
+        with st.container(key="head"):
+            st.html('<h2 id="projects">Selected projects</h2>')
+            kinds = ["All projects"] + list(dict.fromkeys(p["kind"] for p in c.PROJECTS))
+            kind = st.pills("Filter projects", kinds, default=kinds[0], label_visibility="collapsed") or kinds[0]
+        shown = [p for p in c.PROJECTS if kind in (kinds[0], p["kind"])]
+        for i in range(0, len(shown), 3):
+            for col, project in zip(st.columns(3, gap="medium"), shown[i:i + 3]):
+                with col:
+                    card(project)
+
+
+def open_window(pid):
+    if pid == "credentials":
+        credentials()
+    else:
+        show_project(next(p for p in c.PROJECTS if p["id"] == pid))
+
+
+def go_to(pid):
+    """Open a window from inside a section that updates on its own."""
+    open_next(pid)
+    st.rerun()
+
+
+def title_of(pid):
+    return next(p["title"] for p in c.PROJECTS if p["id"] == pid)
+
+
+# ---------------------------------------------------------------- try it: the AI model and the gaming dashboard side by side
+@st.fragment
+def try_ai():
+    st.html('<h3>My AI model</h3><p>The real LSTM from my emotion project. Write what a customer might say.</p>')
+    review = st.text_input(
+        "Customer review, in English", "The fabric quality is amazing and delivery was super fast!", max_chars=300, key="quick_review",
+    )
+    words, probs = load_model().read(review)
+    if not words:
+        st.info("Type a few English words to see the result.")
+    else:
+        final = [float(x) for x in probs[-1]]
+        names = ("Sad", "Neutral", "Happy")
+        best = final.index(max(final))
+        bars = "".join(
+            f'<div class="meter"><span>{n}</span><i><u style="width:{v:.1%};background:{EMOTION_COLORS[n]}"></u></i><b>{v:.0%}</b></div>'
+            for n, v in zip(names, final)
+        )
+        st.html(f'<div class="result" role="status"><p class="verdict">{"😞😐😊"[best]} {names[best]}</p>{bars}</div>')
+    if st.button("See how it reads each word", key="to_emotion"):
+        go_to("emotion")
+
+
+@st.fragment
+def try_games():
+    st.html("<h3>Gaming dashboard</h3><p>Which games sell best, and where? Choose a region and a period to see the ranking change.</p>")
+    region = st.pills("Region", list(REGIONS), default="Global", key="quick_region") or "Global"
+    sales = REGIONS[region]
+    games = load_games()
+    low, high = int(games["year_of_release"].min()), int(games["year_of_release"].max())
+    years = st.slider("Release years", low, high, (low, high), key="quick_years")
+    data = games if years == (low, high) else games[games["year_of_release"].between(*years)]
+    ranking = data.groupby("genre")[sales].sum().nlargest(5)
+    total = data[sales].sum()
+    if total == 0:
+        st.info("No sales in these years. Choose a longer period.")
+    else:
+        best = data.loc[data[sales].idxmax()]
+        bars = "".join(
+            f'<div class="meter wide"><span>{genre}</span><i><u style="width:{value / ranking.iloc[0]:.1%};'
+            f'background:var({"--blue" if n == 0 else "--sky"})"></u></i><b>{value:,.0f} M</b></div>'
+            for n, (genre, value) in enumerate(ranking.items())
+        )
+        st.html(
+            f'<div class="result" role="status"><p class="verdict">{ranking.index[0]} leads with {ranking.iloc[0] / total:.0%} of sales</p>{bars}'
+            f'<p class="best">Best seller: <b>{best["name"]}</b> on {best["platform"]}, {best[sales]:,.1f} million units</p></div>'
+        )
+    if st.button("Open the full dashboard", key="to_games"):
+        go_to("games")
+
+
+def try_it():
+    with st.container(key="try"):
+        st.html('<h2 id="try">Try it yourself</h2>')
+        left, right = st.columns(2, gap="medium")
+        with left, st.container(key="try_ai"):
+            try_ai()
+        with right, st.container(key="try_games"):
+            try_games()
+
+
+# ---------------------------------------------------------------- three tracks
+def tracks():
+    with st.container(key="tracks"):
+        st.html('<h2 id="tracks">My three tracks</h2>')
+        for n, (col, t) in enumerate(zip(st.columns(3, gap="medium"), c.TRACKS), start=1):
+            with col, st.container(key=f"box_{t['color']}"):
+                st.html(f'<div class="track"><p class="no">Track {n}</p><h3>{t["title"]}</h3><p>{t["text"]}</p>{chips(t["skills"])}</div>')
+                for pid in t["projects"]:
+                    if st.button(title_of(pid), key=f"track_{n}_{pid}", width="stretch"):
+                        open_window(pid)
+
+
+# ---------------------------------------------------------------- career
+MONTHS = {m: i for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split())}
+
+
+def year_of(text, end=False):
+    """'Sep 2017' -> 2017.67, '2013' -> 2013.0 (or 2014.0 as an end), 'Present' -> today."""
+    if text == "Present":
+        return date.today().year + date.today().month / 12
+    *month, year = text.split()
+    if not month:
+        return int(year) + (1 if end else 0)
+    return int(year) + (MONTHS[month[0]] + (1 if end else 0)) / 12
+
+
+@st.fragment
+def career():
+    with st.container(key="career"):
+        with st.container(key="head_career"):
+            st.html('<h2 id="career">Career</h2>')
+            groups = ["All"] + list(dict.fromkeys(r[3] for r in c.ROLES))
+            group = st.pills("Filter jobs", groups, default="All", label_visibility="collapsed", key="career_group") or "All"
+        shown = [r for r in c.ROLES if group in ("All", r[3])]
+        strip = st.empty()
+        left, right = st.columns([5, 7], gap="large")
+        with left:
+            i = st.radio(
+                "Choose a job", range(len(shown)), format_func=lambda k: f"**{shown[k][1]}**  \n{shown[k][0]}",
+                label_visibility="collapsed", key=f"job_{group}",
+            )
+        dates, title, org, _, points = shown[i]
+        with right:
+            items = "".join(f"<li>{p}</li>" for p in points)
+            st.html(f'<div class="job"><time>{dates}</time><h3>{title}</h3><p>{org}</p><ul>{items}</ul></div>')
+            for pid in c.ROLE_PROJECTS.get(title, []):
+                if st.button(f"Open: {title_of(pid)}", key=f"job_{pid}"):
+                    go_to(pid)
+        first, last = 2010, year_of("Present")
+        bars = ""
+        for k, r in enumerate(shown):
+            start, end = (year_of(x.strip(), n == 1) for n, x in enumerate(r[0].split("–")))
+            x0, x1 = (start - first) / (last - first) * 100, (end - first) / (last - first) * 100
+            lane = "side" if r[3] != "Oracle ERP" else "main"
+            bars += f'<i class="{lane}{" on" if k == i else ""}" style="left:{x0:.2f}%;width:calc({x1 - x0:.2f}% - 3px)"></i>'
+        ticks = "".join(f'<span style="left:{(y - first) / (last - first) * 100:.2f}%">{y}</span>' for y in range(2010, int(last), 5) if (y - first) / (last - first) < 0.88)
+        strip.html(f'<div class="strip" aria-hidden="true">{bars}<div class="ticks">{ticks}<span class="now">Now</span></div></div>')
+
+
+# ---------------------------------------------------------------- skills
+@st.fragment
+def skills():
+    with st.container(key="skills"):
+        st.html('<h2 id="skills">Skills</h2>')
+        a, b = st.columns([4, 8], gap="medium", vertical_alignment="bottom")
+        search = a.text_input("Search for a skill", placeholder="Python, Workflow, SQL", key="skill_search").strip().lower()
+        picked = b.pills("Or choose areas", list(c.SKILLS), selection_mode="multi", key="skill_areas")
+        blocks, count = "", 0
+        for area, (tools, used) in c.SKILLS.items():
+            if picked and area not in picked:
+                continue
+            found = tools if search in area.lower() else [t for t in tools if search in t.lower()]
+            if found:
+                count += len(found)
+                blocks += f'<div class="skill"><h3>{area}</h3><p>Used in: {used}</p>{chips(found)}</div>'
+        if blocks:
+            st.html(f'<p class="count" role="status">{count} skills</p><div class="skills">{blocks}</div>')
+        else:
+            st.html('<p class="count" role="status">No skill matches. Clear the search or the areas to see everything.</p>')
+
+
+# ---------------------------------------------------------------- about and contact
+@st.fragment
+def contact():
+    st.html('<h3 id="contact">Send me a message</h3><p>Pick a topic and I will start the message for you.</p>')
+    topic = st.pills("Topic", list(c.TOPICS), default=next(iter(c.TOPICS)), label_visibility="collapsed", key="topic") or next(iter(c.TOPICS))
+    text = st.text_area("Your message", f"Hello Elaf,\n\n{c.TOPICS[topic]}\n\n", height=150, key=f"message_{topic}")
+    a, b = st.columns(2)
+    a.link_button("Send by email", f"{c.GMAIL}&su={quote('Portfolio: ' + topic)}&body={quote(text)}", width="stretch", type="primary")
+    b.link_button("Send by WhatsApp", f"{c.WHATSAPP}?text={quote(text)}", width="stretch")
+
+
+def about():
+    with st.container(key="about"):
+        left, right = st.columns([6, 5], gap="large")
+        with left:
+            st.html(
+                f'<div id="about"><h2>{c.NAME}</h2><p class="role">{c.TITLE}</p></div><div class="body">'
+                + "".join(f"<p>{p}</p>" for p in c.ABOUT)
+                + f'<div class="ways">{link(c.LINKEDIN, "LinkedIn")}{link(c.GITHUB, "GitHub")}{link(c.GMAIL, "Email")}{link(c.WHATSAPP, "WhatsApp")}</div></div>'
+            )
+            if st.button("View credentials", key="cred_about"):
+                credentials()
+        with right, st.container(key="contact"):
+            contact()
+    with st.container(key="foot"):
+        st.html(f'<div class="foot"><a href="#top">Back to top</a><span>{c.EMAIL}, {c.PHONE}, {c.LOCATION}</span></div>')
+
+
+st.html(load_css((ROOT / "styles.css").stat().st_mtime))
+top_bar()
+hero()
+projects()
+tracks()
+try_it()
+career()
+skills()
+about()
+
+# Open a window that was asked for: by "Next project", by a section button, or by a link such as /?project=emotion
+waiting = st.session_state.pop("next_project", None)
+if not waiting and not st.session_state.get("link_used"):
+    waiting = st.query_params.get("project")
+st.session_state.link_used = True
+if waiting in [p["id"] for p in c.PROJECTS] + ["credentials"]:
+    open_window(waiting)
