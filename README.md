@@ -1,7 +1,7 @@
 # Elaf Bahaa Aldein: portfolio
+https://elafbahaa.streamlit.app/
 
-    pip install -r requirements.txt
-    streamlit run elaf_port.py
+
 
 - `content.py`: all the text, links, jobs, certificates and skills. Edit this one.
 - `elaf_port.py`: builds the page, the demos and the project windows
