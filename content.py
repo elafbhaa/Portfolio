@@ -29,6 +29,16 @@ PROJECTS = [
         "tags": ["Python", "TensorFlow / Keras", "LSTM", "NLP", "Streamlit"],
     },
     {
+        "id": "images", "kind": "AI and data", "title": "AI image recognition", "art": "images.svg",
+        "text": "Deep learning models that recognise handwritten numbers and clothing items from a photo.",
+        "challenge": "Models trained on small, clean images often fail on real phone photos, and a confident wrong "
+                     "answer looks worse than no answer at all.",
+        "contribution": "I trained CNNs on MNIST (98.6% test accuracy) and Fashion-MNIST (88.3%), added photo cleaning that "
+                        "removes the background and centres the item, and a check that politely refuses busy photos "
+                        "instead of guessing. Both models run in one live Streamlit app.",
+        "tags": ["Python", "TensorFlow / Keras", "CNN", "Computer vision", "Streamlit"],
+    },
+    {
         "id": "games", "kind": "AI and data", "title": "Video game sales dashboard", "art": "games.svg",
         "text": "An interactive dashboard covering 16,719 game releases.",
         "challenge": "Sales figures spread over thousands of releases, platforms and regions are hard to compare in a table.",
@@ -135,11 +145,11 @@ SKILLS = {
     ),
     "AI & Deep Learning": (
         ["TensorFlow / Keras", "CNN", "LSTM / GRU / Bi-LSTM", "NLP", "Embeddings", "Data Augmentation", "Focal Loss", "Macro-F1 Evaluation"],
-        "Emotion Recognition from Text",
+        "Emotion Recognition from Text and AI Image Recognition",
     ),
     "Data Science": (
         ["Python", "Pandas", "NumPy", "Scikit-learn", "EDA", "Feature Engineering", "Data Visualization", "Streamlit"],
-        "ML Insights Dashboard and Emotion Recognition apps",
+        "ML Insights Dashboard, Emotion Recognition and AI Image Recognition apps",
     ),
     "Databases & BI": (
         ["SQL", "Oracle Database 19c", "MySQL", "SQL Server", "TOAD", "SQL*Loader", "Data Migration", "SplashBI"],
@@ -170,14 +180,14 @@ TRACKS = [
         "text": "14+ years leading Oracle E-Business Suite support, upgrades, custom Forms/Reports, Workflows, and SplashBI "
                 "reporting for major oil & gas operators.",
         "skills": ["EBS R12", "Forms & Reports", "Workflow", "SQL", "SplashBI", "UAT"],
-        "projects": ["upgrade", "experience"],
+        "projects": ["upgrade", "petco", "experience"],
     },
     {
         "title": "Data Science & Deep Learning", "color": "green",
         "text": "Certified Data Scientist (CDSP) building end-to-end ML pipelines, CNNs, and LSTM/NLP models deployed as "
                 "interactive Streamlit web applications.",
         "skills": ["Python", "TensorFlow / Keras", "LSTM", "NLP", "Scikit-learn", "Pandas"],
-        "projects": ["emotion", "games"],
+        "projects": ["emotion", "images", "games"],
     },
     {
         "title": "Versatile Certified Trainer (TOT)", "color": "amber",

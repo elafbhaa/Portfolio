@@ -63,13 +63,13 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--amber)!important;ou
 [class*="st-key-card_"] button:focus-visible{outline:0!important}
 [class*="st-key-card_"] button:focus-visible::after{outline:3px solid var(--amber);outline-offset:4px}
 [class*="st-key-card_"]:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}
-.cover{overflow:hidden;border-radius:16px;aspect-ratio:12/7;background:var(--navy)}
+.cover{overflow:hidden;border-radius:14px;aspect-ratio:12/7;background:var(--navy)}
 .cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease}
 [class*="st-key-card_"]:hover .cover img{transform:scale(1.03)}
-.card-text{padding-top:1.1rem}
-.kind{color:var(--blue);font-weight:700;font-size:.8rem!important;letter-spacing:.12em;text-transform:uppercase}
-.stApp .card-text h3{font-size:1.5rem;font-weight:700;letter-spacing:-.03em;line-height:1.2;margin:.15rem 0 .4rem}
-.card-text p:last-child{color:var(--soft);font-size:1.05rem}
+.card-text{padding-top:.85rem}
+.kind{color:var(--blue);font-weight:700;font-size:.72rem!important;letter-spacing:.12em;text-transform:uppercase}
+.stApp .card-text h3{font-size:1.25rem;font-weight:700;letter-spacing:-.03em;line-height:1.2;margin:.15rem 0 .35rem}
+.card-text p:last-child{color:var(--soft);font-size:.95rem;line-height:1.5}
 
 .chip{display:inline-block;background:#E3EBFF;color:#17318F;border-radius:6px;padding:.28rem .65rem;margin:.4rem .4rem 0 0;font-size:.95rem;font-weight:550}
 
@@ -123,8 +123,8 @@ section[role="dialog"]>h2[slot="title"] :is(span,p,div){color:var(--blue)!import
 .stApp [data-testid="stButtonGroup"] button:is([aria-checked="true"],[aria-pressed="true"],[data-selected="true"]){background:var(--navy)!important;border-color:var(--navy)!important;color:#fff!important}
 
 /* try it */
-.st-key-try_ai,.st-key-try_games{background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(1.2rem,2.4vw,2rem);height:100%;gap:1rem}
-:is(.st-key-try_ai,.st-key-try_games) h3+p{color:var(--soft);margin-top:.5rem}
+.st-key-try_ai,.st-key-try_images,.st-key-try_games{background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(1.2rem,2.4vw,2rem);height:100%;gap:1rem}
+:is(.st-key-try_ai,.st-key-try_images,.st-key-try_games) h3+p{color:var(--soft);margin-top:.5rem}
 .result{background:var(--pale);border-radius:12px;padding:1.1rem 1.3rem 1.2rem}
 .verdict{font-size:1.35rem;font-weight:700;letter-spacing:-.02em;margin-bottom:.6rem!important}
 .meter{display:grid;grid-template-columns:4.5rem 1fr 3rem;gap:.8rem;align-items:center;padding:.22rem 0}
@@ -132,6 +132,10 @@ section[role="dialog"]>h2[slot="title"] :is(span,p,div){color:var(--blue)!import
 .meter b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
 .meter.wide{grid-template-columns:7rem 1fr 4.6rem}
 .best{color:var(--soft);margin-top:.8rem!important}.best b{color:var(--navy)}
+.result.answer{text-align:center;padding:1.4rem 1.3rem}
+.said{color:var(--soft);font-size:1rem}
+.verdict.big{font-size:2.4rem;letter-spacing:-.03em;margin:.2rem 0 .1rem!important}
+.sure{color:var(--soft);font-weight:600}
 
 /* tracks: three boxes */
 .st-key-tracks{padding-top:1rem}
@@ -175,7 +179,8 @@ section[role="dialog"]>h2[slot="title"] :is(span,p,div){color:var(--blue)!import
 
 /* details */
 .st-key-career [data-testid="stRadio"] label>div:first-child{box-shadow:0 0 0 1.5px #7C8BB8;border-radius:50%}
-.st-key-try [data-testid="stColumn"]>[data-testid="stVerticalBlock"],.st-key-try [data-testid="stColumn"]>div,.st-key-try [data-testid="stLayoutWrapper"]:has(>:is(.st-key-try_ai,.st-key-try_games)){height:100%}
+.st-key-try [data-testid="stColumn"]>[data-testid="stVerticalBlock"],.st-key-try [data-testid="stColumn"]>div,.st-key-try [data-testid="stLayoutWrapper"]:has(>:is(.st-key-try_ai,.st-key-try_images)){height:100%}
+.st-key-try_games{margin-top:.6rem}
 .stApp [data-baseweb="select"],.stApp textarea{font-family:var(--sans)}
 
 /* newest Streamlit: same sizes and wrapping as older versions */

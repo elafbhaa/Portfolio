@@ -7,9 +7,12 @@ from urllib.parse import quote
 
 import altair as alt
 import pandas as pd
+import numpy as np
 import streamlit as st
+from PIL import Image, ImageOps
 
 import content as c
+from image_model import CLASSES as CLOTHES, ICONS as CLOTHES_ICONS, FashionCNN, load_samples as load_clothes, prepare_photo
 from emotion_model import EmotionModel
 
 ROOT = Path(__file__).parent
@@ -93,7 +96,12 @@ def clear_sample():
     st.session_state.emotion_sample = None
 
 
-def emotion_demo():
+EMOTION_APP = "https://elaf-shein-emotion-recognition-from-text.streamlit.app/"
+EMOTION_CODE = "https://github.com/elafbhaa/Emotion_Recognition_From_Text_Using_LSTM"
+
+
+def emotion_reader():
+    """The interactive model: examples, your own review and one clear answer."""
     first = next(iter(SAMPLE_REVIEWS))
     st.session_state.setdefault("emotion_sample", first)
     st.session_state.setdefault("emotion_text", SAMPLE_REVIEWS[first])
@@ -106,40 +114,33 @@ def emotion_demo():
     words, probs = load_model().read(review)
     if not words:
         st.info("Type a few English words, or pick an example.")
-    else:
-        cols = st.columns(3)
-        best = int(probs[-1].argmax())
-        for i, (col, face, name) in enumerate(zip(cols, "😞😐😊", ("Sad", "Neutral", "Happy"))):
-            col.metric(f"{face} {name}" + (" (prediction)" if i == best else ""), f"{probs[-1][i]:.0%}")
+        return
+    final = [float(x) for x in probs[-1]]
+    names = ("Sad", "Neutral", "Happy")
+    best = final.index(max(final))
+    st.html(
+        f'<div class="result answer" role="status"><p class="said">The customer sounds</p>'
+        f'<p class="verdict big" style="color:{"#C2410C" if best == 0 else "#0B1437"}">{"😞😐😊"[best]} {names[best]}</p>'
+        f'<p class="sure">{final[best]:.0%} sure</p></div>'
+    )
 
-        rows = [
-            {"step": f"{i:03d}|{w}", "word": w, "emotion": name, "share": float(p[k]), "order": k}
-            for i, (w, p) in enumerate(zip(words, probs))
-            for k, name in enumerate(("Sad", "Neutral", "Happy"))
-        ]
-        st.markdown("**How the model changes its mind, word by word**")
-        chart = (
-            alt.Chart(pd.DataFrame(rows))
-            .mark_area(interpolate="monotone")
-            .encode(
-                x=alt.X("step:O", title=None, axis=alt.Axis(
-                    labelExpr="split(datum.label, '|')[1]", labelAngle=-40, labelFontSize=13, labelOverlap=len(words) > 18)),
-                y=alt.Y("share:Q", title=None, stack="zero", scale=alt.Scale(domain=[0, 1]),
-                        axis=alt.Axis(format="%", tickCount=3)),
-                color=alt.Color("emotion:N", title=None, sort=["Sad", "Neutral", "Happy"],
-                                scale=alt.Scale(domain=list(EMOTION_COLORS), range=list(EMOTION_COLORS.values())),
-                                legend=alt.Legend(orient="top", labelFontSize=13)),
-                order="order:Q",
-                tooltip=[alt.Tooltip("word:N", title="After the word"), alt.Tooltip("emotion:N", title="Emotion"),
-                         alt.Tooltip("share:Q", title="Probability", format=".0%")],
-            )
-            .properties(height=260)
-        )
-        st.altair_chart(chart)
 
+
+def emotion_links():
     a, b = st.columns(2)
-    a.link_button("Open the full app", "https://elaf-shein-emotion-recognition-from-text.streamlit.app/", width="stretch")
-    b.link_button("View the code", "https://github.com/elafbhaa/Emotion_Recognition_From_Text_Using_LSTM", width="stretch")
+    a.link_button("Open the full app", EMOTION_APP, width="stretch", type="primary")
+    b.link_button("View the code", EMOTION_CODE, width="stretch")
+
+
+# --- PROJECT: AI IMAGE RECOGNITION (live app) ---
+IMAGES_APP = "https://elaf-ai-image-recognition.streamlit.app/"
+IMAGES_CODE = "https://github.com/elafbhaa/ELaf_AI_Image_Recognition"
+
+
+def images_links():
+    a, b = st.columns(2)
+    a.link_button("Open the app", IMAGES_APP, width="stretch", type="primary")
+    b.link_button("View the code", IMAGES_CODE, width="stretch")
 
 
 # --- PROJECT 2: VIDEO GAME DASHBOARD (interactive) ---
@@ -154,15 +155,20 @@ def load_games():
     return pd.read_csv(ASSETS / "video_games.csv.gz")
 
 
-def games_demo():
+GAMES_APP = "https://epsilonfinalproject-e72xc8amaf3rkbxtibwsvb.streamlit.app/"
+GAMES_CODE = "https://github.com/elafbhaa/Epsilon_Final_Project"
+
+
+def games_explorer():
+    """The interactive dashboard: filters, key numbers, two charts and the top 10 games."""
     games = load_games()
-    region = st.segmented_control("Region", list(REGIONS), default="Global") or "Global"
+    region = st.segmented_control("Region", list(REGIONS), default="Global", key="gx_region") or "Global"
     sales = REGIONS[region]
     f1, f2, f3 = st.columns([2, 2, 3])
-    genres = f1.multiselect("Genre", sorted(games["genre"].dropna().unique()), placeholder="All genres")
-    platforms = f2.multiselect("Platform", sorted(games["platform"].unique()), placeholder="All platforms")
+    genres = f1.multiselect("Genre", sorted(games["genre"].dropna().unique()), placeholder="All genres", key="gx_genre")
+    platforms = f2.multiselect("Platform", sorted(games["platform"].unique()), placeholder="All platforms", key="gx_platform")
     low, high = int(games["year_of_release"].min()), int(games["year_of_release"].max())
-    years = f3.slider("Release year", low, high, (low, high))
+    years = f3.slider("Release year", low, high, (low, high), key="gx_years")
 
     data = games
     if genres:
@@ -207,9 +213,12 @@ def games_demo():
             top.columns = ["Game", "Platform", "Year", "Genre", "Million units"]
             st.dataframe(top, hide_index=True, width="stretch", column_config={"Year": st.column_config.NumberColumn(format="%d")})
 
+
+def games_links():
+    """In the project window: only the two links (the dashboard itself is on the home page)."""
     a, b = st.columns(2)
-    a.link_button("Open the full dashboard", "https://epsilonfinalproject-e72xc8amaf3rkbxtibwsvb.streamlit.app/", width="stretch")
-    b.link_button("View the code", "https://github.com/elafbhaa/Epsilon_Final_Project", width="stretch")
+    a.link_button("Open the full dashboard", GAMES_APP, width="stretch", type="primary")
+    b.link_button("View the code", GAMES_CODE, width="stretch")
 
 
 # --- PROJECT 3: PETCO WEBSITE (browsable gallery) ---
@@ -240,8 +249,9 @@ def experience_list():
 
 
 DEMOS = {
-    "emotion": ("Try the model", emotion_demo),
-    "games": ("Explore the data", games_demo),
+    "emotion": ("", emotion_links),
+    "images": ("", images_links),
+    "games": ("", games_links),
     "petco": ("Look around the site", petco_demo),
 }
 
@@ -265,8 +275,11 @@ def show_project(project):
             )
         if pid in DEMOS:
             label, demo = DEMOS[pid]
-            with st.container(key="demo"):
-                st.html(f'<h3 class="try">{label}</h3>')
+            if label:
+                with st.container(key="demo"):
+                    st.html(f'<h3 class="try">{label}</h3>')
+                    demo()
+            else:
                 demo()
         ids = [p["id"] for p in c.PROJECTS]
         following = ids[(ids.index(pid) + 1) % len(ids)]
@@ -332,8 +345,9 @@ def projects():
             kinds = ["All projects"] + list(dict.fromkeys(p["kind"] for p in c.PROJECTS))
             kind = st.pills("Filter projects", kinds, default=kinds[0], label_visibility="collapsed") or kinds[0]
         shown = [p for p in c.PROJECTS if kind in (kinds[0], p["kind"])]
-        for i in range(0, len(shown), 3):
-            for col, project in zip(st.columns(3, gap="medium"), shown[i:i + 3]):
+        per_row = 4
+        for i in range(0, len(shown), per_row):
+            for col, project in zip(st.columns(per_row, gap="medium"), shown[i:i + per_row]):
                 with col:
                     card(project)
 
@@ -358,50 +372,69 @@ def title_of(pid):
 # ---------------------------------------------------------------- try it: the AI model and the gaming dashboard side by side
 @st.fragment
 def try_ai():
-    st.html('<h3>My AI model</h3><p>The real LSTM from my emotion project. Write what a customer might say.</p>')
-    review = st.text_input(
-        "Customer review, in English", "The fabric quality is amazing and delivery was super fast!", max_chars=300, key="quick_review",
-    )
-    words, probs = load_model().read(review)
-    if not words:
-        st.info("Type a few English words to see the result.")
-    else:
-        final = [float(x) for x in probs[-1]]
-        names = ("Sad", "Neutral", "Happy")
-        best = final.index(max(final))
-        bars = "".join(
-            f'<div class="meter"><span>{n}</span><i><u style="width:{v:.1%};background:{EMOTION_COLORS[n]}"></u></i><b>{v:.0%}</b></div>'
-            for n, v in zip(names, final)
-        )
-        st.html(f'<div class="result" role="status"><p class="verdict">{"😞😐😊"[best]} {names[best]}</p>{bars}</div>')
-    if st.button("See how it reads each word", key="to_emotion"):
+    st.html('<h3>Customer mood reader</h3><p>Type what a customer might say, and my AI model tells you how they feel.</p>')
+    emotion_reader()
+    if st.button("Open the full app", key="to_emotion"):
         go_to("emotion")
+
+
+@st.cache_resource(show_spinner=False)
+def clothes_model():
+    return FashionCNN()
+
+
+@st.fragment
+def try_images():
+    st.html("<h3>Clothes &amp; shoes recognizer</h3><p>Pick an item or upload a photo, and my AI model tells you what it is.</p>")
+    xs, ys = load_clothes()
+    names = [f"{CLOTHES_ICONS[int(y)]} {CLOTHES[int(y)]}" for y in ys]
+    pick = st.pills("Try an example", names, default=names[7], key="img_pick") or names[7]
+    photo = st.file_uploader("Or upload a photo of one item on a plain background", type=["jpg", "jpeg", "png"], key="img_upload")
+
+    try:
+        if photo is not None:
+            original = Image.open(photo)
+            img28, shown = prepare_photo(original), ImageOps.exif_transpose(original)
+        else:
+            img28 = xs[names.index(pick)]
+            shown = Image.fromarray(np.uint8(img28 * 255)).resize((168, 168), Image.NEAREST)
+    except ValueError as err:
+        st.info("This photo has a busy background, so the AI can't see the item clearly. Try one item on a plain, "
+                "light background, like a photo from an online shop." if "busy" in str(err)
+                else "We couldn't find an item in that photo. Try one item on a plain background.")
+        img28 = None
+    except Exception:
+        st.info("We couldn't read that photo. Try a JPG or PNG image.")
+        img28 = None
+
+    if img28 is not None:
+        probs = clothes_model().predict(img28)
+        top = int(np.argmax(probs))
+        sure = probs[top] >= 0.80
+        left, right = st.columns([1, 2], vertical_alignment="center")
+        left.image(shown, width="stretch")
+        if sure:
+            right.html(
+                f'<div class="result answer" role="status"><p class="said">The AI sees</p>'
+                f'<p class="verdict big">{CLOTHES_ICONS[top]} {CLOTHES[top]}</p>'
+                f'<p class="sure">{probs[top]:.0%} sure</p></div>'
+            )
+        else:
+            # not sure: show the three closest answers, so visitors see how the model is torn
+            rows = "".join(
+                f'<div class="guess{" first" if n == 0 else ""}"><span>{CLOTHES_ICONS[i]} {CLOTHES[i]}</span>'
+                f'<i><u style="width:{probs[i]:.0%}"></u></i><b>{probs[i]:.0%}</b></div>'
+                for n, i in enumerate(np.argsort(probs)[::-1][:3])
+            )
+            right.html(f'<div class="result answer" role="status"><p class="said">Not sure. Its top 3 guesses:</p>{rows}</div>')
+    if st.button("Open the full app", key="to_images"):
+        go_to("images")
 
 
 @st.fragment
 def try_games():
-    st.html("<h3>Gaming dashboard</h3><p>Which games sell best, and where? Choose a region and a period to see the ranking change.</p>")
-    region = st.pills("Region", list(REGIONS), default="Global", key="quick_region") or "Global"
-    sales = REGIONS[region]
-    games = load_games()
-    low, high = int(games["year_of_release"].min()), int(games["year_of_release"].max())
-    years = st.slider("Release years", low, high, (low, high), key="quick_years")
-    data = games if years == (low, high) else games[games["year_of_release"].between(*years)]
-    ranking = data.groupby("genre")[sales].sum().nlargest(5)
-    total = data[sales].sum()
-    if total == 0:
-        st.info("No sales in these years. Choose a longer period.")
-    else:
-        best = data.loc[data[sales].idxmax()]
-        bars = "".join(
-            f'<div class="meter wide"><span>{genre}</span><i><u style="width:{value / ranking.iloc[0]:.1%};'
-            f'background:var({"--blue" if n == 0 else "--sky"})"></u></i><b>{value:,.0f} M</b></div>'
-            for n, (genre, value) in enumerate(ranking.items())
-        )
-        st.html(
-            f'<div class="result" role="status"><p class="verdict">{ranking.index[0]} leads with {ranking.iloc[0] / total:.0%} of sales</p>{bars}'
-            f'<p class="best">Best seller: <b>{best["name"]}</b> on {best["platform"]}, {best[sales]:,.1f} million units</p></div>'
-        )
+    st.html("<h3>Gaming dashboard</h3><p>Which games sell best, where and when? Use the filters and every chart updates.</p>")
+    games_explorer()
     if st.button("Open the full dashboard", key="to_games"):
         go_to("games")
 
@@ -412,7 +445,9 @@ def try_it():
         left, right = st.columns(2, gap="medium")
         with left, st.container(key="try_ai"):
             try_ai()
-        with right, st.container(key="try_games"):
+        with right, st.container(key="try_images"):
+            try_images()
+        with st.container(key="try_games"):
             try_games()
 
 
