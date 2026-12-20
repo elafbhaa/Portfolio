@@ -155,8 +155,8 @@ def load_games():
     return pd.read_csv(ASSETS / "video_games.csv.gz")
 
 
-GAMES_APP = "https://epsilonfinalproject-e72xc8amaf3rkbxtibwsvb.streamlit.app/"
-GAMES_CODE = "https://github.com/elafbhaa/Epsilon_Final_Project"
+GAMES_APP = "https://gaming-dashboard-prediction.streamlit.app/"
+GAMES_CODE = "https://github.com/elafbhaa/Gaming_Dashboard_Prediction"
 
 
 def games_explorer():
