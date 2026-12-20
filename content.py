@@ -62,17 +62,13 @@ PROJECTS = [
         "tags": ["Oracle EBS", "Requirements", "UAT", "Training"],
     },
     {
-        "id": "training", "kind": "Training", "title": "Training and teaching", "art": "training.svg",
-        "text": "Training ERP users in oil and gas, and teaching computer science at university.",
-        "challenge": "A new system only helps when the people using it understand it.",
-        "contribution": "As a Certified Trainer (TOT), I deliver training across different domains, not just ERP. I trained Oracle "
-                        "ERP users at PETCO and GNPOC, and taught computer science at two universities in Sudan.",
-        "tags": ["ERP user training", "Post-implementation training", "Tutorials and labs", "Student assessment",
-                 "Systems analysis and design", "Advanced databases", "Software engineering"],
-    },
-    {
-        "id": "experience", "kind": "Oracle ERP", "title": "14+ years of experience", "art": "experience.svg",
-        "text": "My career in Oracle ERP, teaching and web development, role by role.",
+        "id": "training", "kind": "Training", "title": "Oracle ERP user training", "art": "training.svg",
+        "text": "Helping oil and gas staff learn Oracle ERP and use it in their daily work.",
+        "challenge": "A new or upgraded system only helps when the people using it understand it.",
+        "contribution": "As a Certified Trainer (TOT), I trained Oracle ERP users at PETCO and GNPOC, including the "
+                        "post-implementation training after PETCO\u2019s ERP upgrade, taking staff from learning the screens "
+                        "to using the system in their daily work.",
+        "tags": ["ERP user training", "Post-implementation training", "Oracle EBS", "Certified Trainer (TOT)"],
     },
 ]
 
@@ -180,7 +176,7 @@ TRACKS = [
         "text": "14+ years leading Oracle E-Business Suite support, upgrades, custom Forms/Reports, Workflows, and SplashBI "
                 "reporting for major oil & gas operators.",
         "skills": ["EBS R12", "Forms & Reports", "Workflow", "SQL", "SplashBI", "UAT"],
-        "projects": ["upgrade", "petco", "experience"],
+        "projects": ["upgrade", "petco", "training"],
     },
     {
         "title": "Data Science & Deep Learning", "color": "green",
@@ -194,14 +190,13 @@ TRACKS = [
         "text": "Capable of delivering training across different domains, not just ERP. Trained Oracle ERP users at PETCO and "
                 "GNPOC, and taught computer science at two universities in Sudan.",
         "skills": ["ERP user training", "Post-implementation training", "Tutorials and labs"],
-        "projects": ["training", "experience"],
+        "projects": ["training"],
     },
 ]
 
 # ---- Which project belongs to which job, shown as a button in the career section (job title: project id)
 ROLE_PROJECTS = {
-    "System Analyst": ["upgrade", "petco"],
-    "Teacher & Teaching Assistant, Computer Science": ["training"],
+    "System Analyst": ["upgrade", "petco", "training"],
 }
 
 # ---- Contact: topic -> first line of the message
